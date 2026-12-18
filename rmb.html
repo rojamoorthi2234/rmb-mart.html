@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RMB MART Online Shopping</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#f5f6fa;color:#222}
+header{
+ background:#087f5b;color:white;text-align:center;
+ padding:24px
+}
+header h1{font-size:35px}
+header p{margin-top:8px}
+nav{
+ background:#064e3b;padding:15px;
+ display:flex;justify-content:center;gap:22px;flex-wrap:wrap
+}
+nav a{color:white;text-decoration:none;font-weight:bold}
+.location{text-align:center;background:white;padding:15px}
+input{
+ padding:12px;border:1px solid #ccc;
+ border-radius:7px;margin:5px
+}
+.search{text-align:center;padding:20px}
+.search input{width:65%;max-width:500px}
+button{
+ background:#087f5b;color:white;border:0;
+ padding:10px 15px;border-radius:6px;cursor:pointer
+}
+button:hover{background:#064e3b}
+.categories{
+ display:flex;flex-wrap:wrap;justify-content:center;
+ gap:10px;padding:20px
+}
+.categories button{background:#f08c00}
+h2{text-align:center;margin:20px}
+.products{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:20px;padding:20px
+}
+.card{
+ background:white;border-radius:12px;
+ padding:12px;text-align:center;
+ box-shadow:0 3px 12px #ddd
+}
+.card img{
+ width:100%;height:175px;object-fit:cover;
+ border-radius:9px;background:#eee
+}
+.card h3{margin:12px}
+.price{color:#087f5b;font-weight:bold;font-size:19px;margin:10px}
+.card button{margin:4px}
+.heart{background:#e64980}
+.cartbox{
+ background:white;padding:20px;margin:20px;
+ border-radius:12px
+}
+.cartbox p{padding:8px}
+footer{
+ background:#064e3b;color:white;
+ text-align:center;padding:25px;margin-top:30px
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🛍️ RMB MART</h1>
+<p>Everything You Need – All in One Place!</p>
+</header>
+
+<nav>
+<a href="#">Home</a>
+<a href="#products">Products</a>
+<a href="#cart">My Cart 🛒</a>
+<a href="#wishlist">Wishlist ❤️</a>
+</nav>
+
+<div class="location">
+<h3>📍 Delivery Location</h3>
+<input id="location" placeholder="Enter your address">
+<button onclick="saveLocation()">Save Location</button>
+<p id="locMsg"></p>
+</div>
+
+<div class="search">
+<input id="search" placeholder="Search products here...">
+<button onclick="showProducts()">Search</button>
+</div>
+
+<h2>Shop By Category</h2>
+<div class="categories">
+<button onclick="filter('All')">All Products</button>
+<button onclick="filter('Groceries')">Groceries</button>
+<button onclick="filter('Appliances')">Appliances</button>
+<button onclick="filter('Shoes')">Shoes</button>
+<button onclick="filter('Mens Wear')">Men's Wear</button>
+<button onclick="filter('Womens Wear')">Women's Wear</button>
+<button onclick="filter('Fruits')">Fruits</button>
+<button onclick="filter('Vegetables')">Vegetables</button>
+</div>
+
+<h2 id="products">Our Products</h2>
+<div class="products" id="productList"></div>
+
+<div class="cartbox" id="cart">
+<h2>🛒 Shopping Cart</h2>
+<div id="cartItems">Your cart is empty</div>
+<h3 id="total">Total: ₹0</h3>
+<button onclick="placeOrder()">Place Order</button>
+</div>
+
+<div class="cartbox" id="wishlist">
+<h2>❤️ My Wishlist</h2>
+<div id="wishItems">Your wishlist is empty</div>
+</div>
+
+<footer>
+<h2>RMB MART</h2>
+<p>Online Shopping | Groceries | Fashion | Appliances</p>
+<p>Contact: support@rmbmart.com</p>
+<p>© 2026 RMB MART</p>
+</footer>
+
+<script>
+
+const products=[
+
+{name:"Premium Rice 5KG",price:350,cat:"Groceries",
+img:"https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500"},
+
+{name:"Cooking Oil",price:160,cat:"Groceries",
+img:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500"},
+
+{name:"Refrigerator",price:18000,cat:"Appliances",
+img:"https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=500"},
+
+{name:"Washing Machine",price:15000,cat:"Appliances",
+img:"https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=500"},
+
+{name:"Red Sports Shoes",price:1200,cat:"Shoes",
+img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"},
+
+{name:"Fashion Sneakers",price:1800,cat:"Shoes",
+img:"https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=500"},
+
+{name:"Men T-Shirt",price:499,cat:"Mens Wear",
+img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500"},
+
+{name:"Men Formal Shirt",price:799,cat:"Mens Wear",
+img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500"},
+
+{name:"Women Fashion Dress",price:999,cat:"Womens Wear",
+img:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=500"},
+
+{name:"Women Handbag",price:1200,cat:"Womens Wear",
+img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500"},
+
+{name:"Fresh Red Apples",price:180,cat:"Fruits",
+img:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500"},
+
+{name:"Fresh Banana",price:60,cat:"Fruits",
+img:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500"},
+
+{name:"Fresh Tomato",price:40,cat:"Vegetables",
+img:"https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=500"},
+
+{name:"Fresh Carrot",price:50,cat:"Vegetables",
+img:"https://images.unsplash.com/photo-1445282768818-728615cc910a?w=500"}
+
+];
+
+let cart=[];
+let wishlist=[];
+let category="All";
+
+function showProducts(){
+
+let search=document.getElementById("search").value.toLowerCase();
+let list=document.getElementById("productList");
+
+list.innerHTML="";
+
+products.forEach((p,i)=>{
+
+if((category==="All"||p.cat===category)&&
+p.name.toLowerCase().includes(search)){
+
+list.innerHTML+=`
+<div class="card">
+
+<img src="${p.img}"
+alt="${p.name}"
+onerror="this.src='https://placehold.co/400x300?text=Product+Image'">
+
+<h3>${p.name}</h3>
+<p>${p.cat}</p>
+<p class="price">₹${p.price}</p>
+
+<button onclick="addCart(${i})">
+Add to Cart 🛒
+</button>
+
+<button class="heart" onclick="addWish(${i})">
+❤️ Wishlist
+</button>
+
+<button onclick="buyNow(${i})">
+Buy Now
+</button>
+
+</div>`;
+
+}
+
+});
+
+}
+
+function filter(cat){
+category=cat;
+showProducts();
+}
+
+function addCart(i){
+cart.push(products[i]);
+updateCart();
+alert("Product added successfully!");
+}
+
+function updateCart(){
+
+let html="";
+let total=0;
+
+cart.forEach((p,i)=>{
+total+=p.price;
+
+html+=`
+<p>
+${p.name} - ₹${p.price}
+<button onclick="removeCart(${i})">Remove</button>
+</p>`;
+});
+
+document.getElementById("cartItems").innerHTML=
+html||"Your cart is empty";
+
+document.getElementById("total").innerText=
+"Total: ₹"+total;
+
+}
+
+function removeCart(i){
+cart.splice(i,1);
+updateCart();
+}
+
+function addWish(i){
+
+if(!wishlist.includes(i)){
+wishlist.push(i);
+}
+
+document.getElementById("wishItems").innerHTML=
+wishlist.map(x=>
+products[x].name+" - ₹"+products[x].price
+).join("<br>");
+
+}
+
+function buyNow(i){
+cart.push(products[i]);
+updateCart();
+document.getElementById("cart").scrollIntoView({
+behavior:"smooth"
+});
+}
+
+function saveLocation(){
+
+let loc=document.getElementById("location").value;
+
+if(!loc.trim()){
+alert("Please enter your location");
+return;
+}
+
+document.getElementById("locMsg").innerText=
+"Delivery Address: "+loc;
+
+}
+
+function placeOrder(){
+
+if(cart.length===0){
+alert("Your cart is empty!");
+return;
+}
+
+let total=cart.reduce((sum,p)=>sum+p.price,0);
+
+alert("Order request created! Total Amount: ₹"+total+
+". Please connect a payment and order system to confirm your purchase.");
+
+}
+
+showProducts();
+
+</script>
+
+</body>
+</html>
